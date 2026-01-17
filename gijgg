@@ -1,0 +1,558 @@
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "y00klh0H4x f3x"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 500, 0, 460)
+mainFrame.Position = UDim2.new(0.5, -250, 0.5, -230)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 0, 0)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local fc = Instance.new("UICorner")
+fc.CornerRadius = UDim.new(0, 10)
+fc.Parent = mainFrame
+
+local fg = Instance.new("UIGradient")
+fg.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 0, 0)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 0, 0))
+}
+fg.Parent = mainFrame
+
+-- 使框架可拖动
+local dragDetector = Instance.new("Frame")
+dragDetector.Size = UDim2.new(1, 0, 0, 40)
+dragDetector.BackgroundTransparency = 1
+dragDetector.Parent = mainFrame
+dragDetector.Active = true
+dragDetector.Draggable = true
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "y00klh0H4x + Sabers93new F3X Gui"
+title.TextColor3 = Color3.fromRGB(255, 255, 0)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBlack
+title.Parent = mainFrame
+
+local function makeBtn(name, text, pos, size, desc)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Text = text
+    btn.Size = size
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.new(1,1,1)
+    btn.BorderSizePixel = 0
+    btn.TextColor3 = Color3.new(0,0,0)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = mainFrame
+    
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 10)
+    c.Parent = btn
+    
+    local g = Instance.new("UIGradient")
+    g.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 80, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 0))
+    }
+    g.Parent = btn
+    
+    -- 添加描述标签
+    if desc then
+        local descLabel = Instance.new("TextLabel")
+        descLabel.Size = UDim2.new(1, -20, 0, 15)
+        descLabel.Position = UDim2.new(0, 10, 1, 5)
+        descLabel.BackgroundTransparency = 1
+        descLabel.Text = desc
+        descLabel.TextColor3 = Color3.fromRGB(255, 255, 200)
+        descLabel.TextSize = 12
+        descLabel.TextXAlignment = Enum.TextXAlignment.Left
+        descLabel.Font = Enum.Font.Gotham
+        descLabel.Parent = btn
+    end
+    
+    return btn
+end
+
+-- 获取工具函数
+local function getSyncTool()
+    local tool
+    for _, v in pairs(player:GetDescendants()) do
+        if v.Name == "SyncAPI" then
+            tool = v.Parent
+            break
+        end
+    end
+    if not tool then
+        for _, v in pairs(game.ReplicatedStorage:GetDescendants()) do
+            if v.Name == "SyncAPI" then
+                tool = v.Parent
+                break
+            end
+        end
+    end
+    return tool
+end
+
+-- 执行同步命令函数
+local function runSync(args)
+    local tool = getSyncTool()
+    if tool and tool.SyncAPI and tool.SyncAPI.ServerEndpoint then
+        tool.SyncAPI.ServerEndpoint:InvokeServer(unpack(args))
+    end
+end
+
+-- HD命令函数
+local function hdCommand(cmdStr)
+    local rs = game:GetService("ReplicatedStorage")
+    if rs:FindFirstChild("HDAdminHDClient") and rs.HDAdminHDClient.Signals:FindFirstChild("RequestCommandSilent") then
+        rs.HDAdminHDClient.Signals.RequestCommandSilent:InvokeServer(cmdStr)
+    end
+end
+
+-- 创建按钮网格
+local btnF3X = makeBtn("F3X", "获取F3X工具", UDim2.new(0, 20, 0, 70), UDim2.new(0, 100, 0, 40), "获取F3X建造工具")
+local btnHint = makeBtn("Hint", "提示消息", UDim2.new(0, 140, 0, 70), UDim2.new(0, 100, 0, 40), "发送提示消息")
+local btnR6 = makeBtn("R6", "设为R6角色", UDim2.new(0, 260, 0, 70), UDim2.new(0, 100, 0, 40), "切换为R6角色")
+local btnFireAll = makeBtn("Fire", "全图火焰", UDim2.new(0, 380, 0, 70), UDim2.new(0, 100, 0, 40), "给所有部件添加火焰")
+
+local btnMsg = makeBtn("Msg", "服务器消息", UDim2.new(0, 20, 0, 130), UDim2.new(0, 100, 0, 40), "发送服务器消息")
+local btnDecal = makeBtn("Decal", "贴花1", UDim2.new(0, 140, 0, 130), UDim2.new(0, 100, 0, 40), "贴花:108912410280474")
+local btnSkybox = makeBtn("Skybox1", "天空盒1", UDim2.new(0, 260, 0, 130), UDim2.new(0, 100, 0, 40), "天空盒:108912410280474")
+local btnAvatar = makeBtn("Avatar", "全变角色", UDim2.new(0, 380, 0, 130), UDim2.new(0, 100, 0, 40), "改变所有玩家角色")
+
+local btnUnanchor = makeBtn("Unanchor", "取消锚定", UDim2.new(0, 20, 0, 190), UDim2.new(0, 100, 0, 40), "解锁所有部件")
+local btnDecal2 = makeBtn("Decal2", "贴花2", UDim2.new(0, 140, 0, 190), UDim2.new(0, 100, 0, 40), "贴花:139265686742240")
+local btnSkybox2 = makeBtn("Skybox2", "天空盒2", UDim2.new(0, 260, 0, 190), UDim2.new(0, 100, 0, 40), "天空盒:139265686742240")
+local btnSlap = makeBtn("Slap", "加载脚本", UDim2.new(0, 380, 0, 190), UDim2.new(0, 100, 0, 40), "k00pkidd脚本")
+
+local btnDisco = makeBtn("Disco", "关闭音乐", UDim2.new(0, 20, 0, 250), UDim2.new(0, 100, 0, 40), "停止所有音乐")
+local btnBtools = makeBtn("Btools", "建造工具", UDim2.new(0, 140, 0, 250), UDim2.new(0, 100, 0, 40), "获取建造工具")
+local btnSky3 = makeBtn("Sky3", "天空盒3", UDim2.new(0, 260, 0, 250), UDim2.new(0, 100, 0, 40), "天空盒:115667025445566")
+local btnUndisco = makeBtn("Undisco", "音乐2", UDim2.new(0, 380, 0, 250), UDim2.new(0, 100, 0, 40), "播放音乐")
+
+local btnMeep = makeBtn("Meep", "加载脚本2", UDim2.new(0, 20, 0, 310), UDim2.new(0, 100, 0, 40), "t00kshaf1y脚本")
+local btnSky5 = makeBtn("Sky5", "天空盒5", UDim2.new(0, 140, 0, 310), UDim2.new(0, 100, 0, 40), "天空盒:71374213142418")
+local btnSky4 = makeBtn("Sky4", "天空盒4", UDim2.new(0, 260, 0, 310), UDim2.new(0, 100, 0, 40), "天空盒:75219444165420")
+local btnZ00 = makeBtn("Z00", "加载脚本3", UDim2.new(0, 380, 0, 310), UDim2.new(0, 100, 0, 40), "LNicky脚本")
+
+local btnMsg2 = makeBtn("Msg2", "循环击杀", UDim2.new(0, 20, 0, 370), UDim2.new(0, 100, 0, 40), "循环击杀所有玩家")
+local btnTheme = makeBtn("Theme", "主题音乐", UDim2.new(0, 140, 0, 370), UDim2.new(0, 100, 0, 40), "设置主题音乐")
+local btnRebuild = makeBtn("Rebuild", "重建环境", UDim2.new(0, 260, 0, 370), UDim2.new(0, 100, 0, 40), "重建游戏环境")
+
+-- 第一个代码的功能实现
+-- 1. 获取F3X工具
+btnF3X.MouseButton1Click:Connect(function()
+    hdCommand(";btools")
+    hdCommand(";buildingTools")
+end)
+
+-- 2. 提示消息
+btnHint.MouseButton1Click:Connect(function()
+    hdCommand(";sh Sabers93New join today!")
+    hdCommand(";hy Sabers93New is here")
+end)
+
+-- 3. R6角色
+btnR6.MouseButton1Click:Connect(function()
+    hdCommand(";r6")
+    hdCommand(";cmdbar2")
+end)
+
+-- 4. 全图火焰
+btnFireAll.MouseButton1Click:Connect(function()
+    local function applyDecorationToPart(part)
+        local argsCreate = {
+            [1] = "CreateDecorations",
+            [2] = {
+                [1] = {
+                    ["Part"] = part,
+                    ["DecorationType"] = "Fire"
+                }
+            }
+        }
+        
+        local argsSync = {
+            [1] = "SyncDecorate",
+            [2] = {
+                [1] = {
+                    ["Part"] = part,
+                    ["DecorationType"] = "Fire",
+                    ["Size"] = 20
+                }
+            }
+        }
+        
+        local buildingTools = nil
+        local player = game:GetService("Players").LocalPlayer
+        
+        for _, item in pairs(player.Character:GetChildren()) do
+            if item:IsA("Tool") and item:FindFirstChild("SyncAPI") then
+                buildingTools = item
+                break
+            end
+        end
+        
+        if not buildingTools then
+            for _, item in pairs(player.Backpack:GetChildren()) do
+                if item:IsA("Tool") and item:FindFirstChild("SyncAPI") then
+                    buildingTools = item
+                    break
+                end
+            end
+        end
+        
+        if buildingTools then
+            buildingTools.SyncAPI.ServerEndpoint:InvokeServer(unpack(argsCreate))
+            buildingTools.SyncAPI.ServerEndpoint:InvokeServer(unpack(argsSync))
+        end
+    end
+    
+    local function applyDecorationToAllParts(workspaceObject)
+        for _, obj in pairs(workspaceObject:GetDescendants()) do
+            if obj:IsA("Part") or obj:IsA("MeshPart") then
+                applyDecorationToPart(obj)
+            end
+        end
+    end
+    
+    applyDecorationToAllParts(workspace)
+end)
+
+-- 5. 服务器消息
+btnMsg.MouseButton1Click:Connect(function()
+    hdCommand(";sm Sabers93new is back")
+    hdCommand(";sm lol")
+end)
+
+-- 6. 天空盒1
+btnSkybox.MouseButton1Click:Connect(function()
+    local function Sky(id)
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local cf = root.CFrame
+        local pos = CFrame.new(math.floor(cf.X), math.floor(cf.Y), math.floor(cf.Z)) + Vector3.new(0,6,0)
+        
+        runSync({"CreatePart", "Normal", pos, workspace})
+        
+        task.wait(0.1)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 and math.abs(v.Position.Z - pos.Z) < 10 then
+                runSync({"SetName", {v}, "Sky"})
+                runSync({"CreateMeshes", {{["Part"] = v}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://111891702759441"}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://"..id}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(3600, 3600, 3600)}}})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+    end
+    
+    Sky("108912410280474")
+end)
+
+-- 7. 贴花1
+btnDecal.MouseButton1Click:Connect(function()
+    local function DecalSpam(id)
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                task.spawn(function()
+                    runSync({"SetLocked", {v}, false})
+                    
+                    for _, face in pairs(Enum.NormalId:GetEnumItems()) do
+                        runSync({"CreateTextures", {{["Part"] = v, ["Face"] = face, ["TextureType"] = "Decal"}}})
+                        runSync({"SyncTexture", {{["Part"] = v, ["Face"] = face, ["TextureType"] = "Decal", ["Texture"] = "rbxassetid://"..id}}})
+                    end
+                end)
+            end
+        end
+    end
+    
+    DecalSpam("108912410280474")
+end)
+
+-- 8. 天空盒2
+btnSkybox2.MouseButton1Click:Connect(function()
+    local function Sky(id)
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local cf = root.CFrame
+        local pos = CFrame.new(math.floor(cf.X), math.floor(cf.Y), math.floor(cf.Z)) + Vector3.new(0,6,0)
+        
+        runSync({"CreatePart", "Normal", pos, workspace})
+        
+        task.wait(0.1)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 and math.abs(v.Position.Z - pos.Z) < 10 then
+                runSync({"SetName", {v}, "Sky"})
+                runSync({"CreateMeshes", {{["Part"] = v}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://111891702759441"}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://"..id}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(3600, 3600, 3600)}}})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+    end
+    
+    Sky("139265686742240")
+end)
+
+-- 9. 贴花2
+btnDecal2.MouseButton1Click:Connect(function()
+    local function DecalSpam(id)
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                task.spawn(function()
+                    runSync({"SetLocked", {v}, false})
+                    
+                    for _, face in pairs(Enum.NormalId:GetEnumItems()) do
+                        runSync({"CreateTextures", {{["Part"] = v, ["Face"] = face, ["TextureType"] = "Decal"}}})
+                        runSync({"SyncTexture", {{["Part"] = v, ["Face"] = face, ["TextureType"] = "Decal", ["Texture"] = "rbxassetid://"..id}}})
+                    end
+                end)
+            end
+        end
+    end
+    
+    DecalSpam("139265686742240")
+end)
+
+-- 10. 全变角色
+btnAvatar.MouseButton1Click:Connect(function()
+    hdCommand(";char all brrbrrpatabim430")
+    hdCommand(";char others brrbrrpatabim430")
+end)
+
+-- 11. 取消锚定
+btnUnanchor.MouseButton1Click:Connect(function()
+    local function unanchorAll()
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                runSync({"SyncAnchor", {{["Part"] = obj, ["Anchored"] = false}}})
+            end
+        end
+    end
+    
+    unanchorAll()
+end)
+
+-- 第二个代码的功能实现
+-- 1. Slap脚本
+btnSlap.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-k00pgui-v8-F3X-EDITON-52670"))()
+end)
+
+-- 2. Disco
+btnDisco.MouseButton1Click:Connect(function()
+    hdCommand(";unmusic")
+end)
+
+-- 3. Btools
+btnBtools.MouseButton1Click:Connect(function()
+    hdCommand(";btools")
+end)
+
+-- 4. Sky3
+btnSky3.MouseButton1Click:Connect(function()
+    local function Sky(id)
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local cf = root.CFrame
+        local pos = CFrame.new(math.floor(cf.X), math.floor(cf.Y), math.floor(cf.Z)) + Vector3.new(0,6,0)
+        
+        runSync({"CreatePart", "Normal", pos, workspace})
+        
+        task.wait(0.1)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 and math.abs(v.Position.Z - pos.Z) < 10 then
+                runSync({"SetName", {v}, "Skybox"})
+                runSync({"CreateMeshes", {{["Part"] = v}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://111891702759441"}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://"..id}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(7200,7200,7200)}}})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+        if game.Lighting:FindFirstChild("Sky") then
+            game.Lighting.Sky:Destroy()
+        end
+    end
+    
+    Sky("115667025445566")
+end)
+
+-- 5. Undisco
+btnUndisco.MouseButton1Click:Connect(function()
+    hdCommand(";music 1847661821 ;volume inf ;pitch 0.123")
+end)
+
+-- 6. Meep脚本
+btnMeep.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/XiaduhuhBL/idk/1953f4458612bc184b930ba3c84817326bf19b1a/djjs"))()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/XiaduhuhBL/hsha/00b230415437cbcf390efbd632d1745a4fd13f14/haj"))()
+end)
+
+-- 7. Sky5
+btnSky5.MouseButton1Click:Connect(function()
+    local function Sky(id)
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local cf = root.CFrame
+        local pos = CFrame.new(math.floor(cf.X), math.floor(cf.Y), math.floor(cf.Z)) + Vector3.new(0,6,0)
+        
+        runSync({"CreatePart", "Normal", pos, workspace})
+        
+        task.wait(0.1)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 and math.abs(v.Position.Z - pos.Z) < 10 then
+                runSync({"SetName", {v}, "Skybox"})
+                runSync({"CreateMeshes", {{["Part"] = v}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://111891702759441"}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://"..id}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(7200,7200,7200)}}})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+        if game.Lighting:FindFirstChild("Sky") then
+            game.Lighting.Sky:Destroy()
+        end
+    end
+    
+    Sky("71374213142418")
+end)
+
+-- 8. Sky4
+btnSky4.MouseButton1Click:Connect(function()
+    local function Sky(id)
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local cf = root.CFrame
+        local pos = CFrame.new(math.floor(cf.X), math.floor(cf.Y), math.floor(cf.Z)) + Vector3.new(0,6,0)
+        
+        runSync({"CreatePart", "Normal", pos, workspace})
+        
+        task.wait(0.1)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 and math.abs(v.Position.Z - pos.Z) < 10 then
+                runSync({"SetName", {v}, "Skybox"})
+                runSync({"CreateMeshes", {{["Part"] = v}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://111891702759441"}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://"..id}}})
+                runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(7200,7200,7200)}}})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+        if game.Lighting:FindFirstChild("Sky") then
+            game.Lighting.Sky:Destroy()
+        end
+    end
+    
+    Sky("75219444165420")
+end)
+
+-- 9. Z00脚本
+btnZ00.MouseButton1Click:Connect(function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-LNicky-Ultimate-F3X-Gui-42094"))()
+end)
+
+-- 10. Msg2
+btnMsg2.MouseButton1Click:Connect(function()
+    hdCommand(";loopkill all")
+end)
+
+-- 11. Theme
+btnTheme.MouseButton1Click:Connect(function()
+    hdCommand(";music 1839246711")
+    hdCommand(";volume Inf ;pitch 0.6")
+end)
+
+-- 12. Rebuild
+btnRebuild.MouseButton1Click:Connect(function()
+    local function rebuildEnvironment()
+        hdCommand(";btools me")
+        hdCommand(";fogcolor black")
+        wait(0.4)
+        hdCommand(";punish all")
+        wait(0.1)
+        
+        local function deleteall()
+            for _, v in ipairs(workspace:GetDescendants()) do
+                if v:IsA("BasePart") or v:IsA("UnionOperation") then
+                    spawn(function()
+                        runSync({"Remove", {v}})
+                    end)
+                end
+            end
+        end
+        
+        deleteall()
+        hdCommand(";fogcolor black ;time")
+        
+        -- 创建天空盒
+        local char = player.Character or player.CharacterAdded:Wait()
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if root then
+            local cf = root.CFrame
+            local pos = CFrame.new(0, 5, 0)
+            
+            runSync({"CreatePart", "Normal", pos, workspace})
+            
+            task.wait(0.2)
+            
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("BasePart") and math.abs(v.Position.X - pos.X) < 10 then
+                    runSync({"CreateMeshes", {{["Part"] = v}}})
+                    runSync({"SyncMesh", {{["Part"] = v, ["MeshId"] = "rbxassetid://115667025445566"}}})
+                    runSync({"SyncMesh", {{["Part"] = v, ["TextureId"] = "rbxassetid://71374213142418"}}})
+                    runSync({"SyncMesh", {{["Part"] = v, ["Scale"] = Vector3.new(99999, 99999, 99999)}}})
+                    runSync({"SetLocked", {v}, true})
+                    runSync({"SetName", {v}, "hackedlol"})
+                    runSync({"SyncCollision", {{["Part"] = v, ["CanCollide"] = false}}})
+                end
+            end
+        end
+        
+        -- 创建基地
+        local basePos = CFrame.new(0, 5, 0)
+        runSync({"CreatePart", "Normal", basePos, workspace})
+        
+        task.wait(0.2)
+        
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and math.abs(v.Position.X) < 10 then
+                runSync({"SyncResize", {{["Part"] = v, ["CFrame"] = basePos, ["Size"] = Vector3.new(512, 16, 512)}}})
+                runSync({"SyncMaterial", {{["Part"] = v, ["Material"] = Enum.Material.Concrete}}})
+                runSync({"SyncColor", {{["Part"] = v, ["Color"] = Color3.new(0.513725, 0.513725, 0.513725), ["UnionColoring"] = false}}})
+                runSync({"SetName", {v}, "loltroll"})
+                runSync({"SetLocked", {v}, true})
+            end
+        end
+        
+        hdCommand(";res all")
+        print("环境重建完成！")
+    end
+    
+    rebuildEnvironment()
+end)
